@@ -81,8 +81,11 @@ function moon(){const syn=29.530588853,ref=Date.UTC(2000,0,6,18,14);const a=((Da
 moon();
 // TV
 let ch=localStorage.getItem('dn_ch')||'UCXwDLMDV86ldKoFVc_g8P0g';
-function tv(){$('tvf').src='https://www.youtube.com/embed/live_stream?channel='+ch+'&autoplay=1&mute=1&rel=0'}
-document.querySelectorAll('.tvsw button').forEach(b=>b.onclick=()=>{ch=b.dataset.c;try{localStorage.setItem('dn_ch',ch)}catch(e){}tv()});tv();
+const BFM='UCXwDLMDV86ldKoFVc_g8P0g',FI='UCO6K_kkdP-lnSCiO3tPx7WA';let fb=false,fbT=0;
+function tv(){$('tvf').src='https://www.youtube.com/embed/live_stream?channel='+ch+'&autoplay=1&mute=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin)}
+$('tvf').addEventListener('load',()=>{try{$('tvf').contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(e){}});
+addEventListener('message',e=>{if(!/youtube\.com$/.test(new URL(e.origin).hostname))return;let d;try{d=JSON.parse(e.data)}catch(x){return}if(d.event==='onError'&&ch===BFM){fb=true;ch=FI;tv();clearTimeout(fbT);fbT=setTimeout(()=>{if(fb){fb=false;ch=BFM;tv()}},15*60000)}});
+document.querySelectorAll('.tvsw button').forEach(b=>b.onclick=()=>{fb=false;clearTimeout(fbT);ch=b.dataset.c;try{localStorage.setItem('dn_ch',ch)}catch(e){}tv()});tv();
 $('mapf').src='https://cybermap.kaspersky.com/en/widget/dynamic/dark';
 // flux
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));let chain=Promise.resolve();
