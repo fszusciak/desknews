@@ -27,7 +27,7 @@ body.full main{grid-template-columns:1fr}body.full #db{display:none}
 .wdesc{font-size:28px;font-weight:700}.wmeta{font-size:24px;color:var(--m);margin-top:4px}
 .days{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}.day .i{font-size:36px!important}
 .day{background:#222;padding:6px;text-align:center;border-radius:4px}.day .n{font-size:26px;font-weight:900;text-transform:uppercase}.day .i{font-size:54px}.day .t{font-size:28px;font-weight:700}.day .t small{color:var(--m);font-weight:400}
-.row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;min-height:0}
+.row2{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:24px;min-height:0}
 .list{list-style:none}.list li{padding:9px 0;border-bottom:2px solid var(--g2);font-size:28px;line-height:1.2;font-weight:700}.list li .tt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .list li small{display:block;font-size:22px;color:var(--m);font-weight:400;margin-top:3px}
 .list li:last-child{border:0}
@@ -57,6 +57,7 @@ footer{display:grid;grid-template-rows:75px 75px}
   <div class="colb"><div class="card"><h2><i></i>Météo Arras</h2><div class="wrow"><div class="wl"><div class="wnow"><div class="wico" id="wi"></div><div><div class="wtemp" id="wt">--°</div><div class="wdesc" id="wd"></div></div></div><div class="wmeta" id="wm"></div></div><div class="days" id="days"></div></div></div><div class="card kev"><h2><i></i>Failles exploitées (CISA KEV)</h2><div class="sum" id="kevs">Chargement…</div><div class="bars" id="kevb"></div></div></div>
  <div class="card map"><iframe id="mapf" allow="fullscreen"></iframe></div></div>
  <div class="row2">
+  <div class="card"><h2><i></i>Actualités CESI</h2><ul class="list" id="ce"></ul></div>
   <div class="card"><h2><i></i>France &amp; Arras</h2><ul class="list" id="fr"></ul></div>
   <div class="card"><h2><i></i>Dans le monde</h2><ul class="list" id="mo"></ul></div>
   <div class="card"><h2><i></i>Alertes cyber</h2><ul class="list" id="cy"></ul></div>
@@ -93,10 +94,11 @@ function fill(id,items,n,srcName){const ul=$(id);if(!items.length&&cache[id])ite
 function rail(id,items){const el=$(id);el.getAnimations().forEach(x=>x.cancel());el.innerHTML='';items.forEach(i=>{const s=document.createElement('span');s.textContent=i.t;el.appendChild(s)});if(!items.length)return;el.style.transition='none';el.style.transform='translateX(0)';const w=el.scrollWidth,W=el.parentElement.clientWidth-300;const dur=(w+W)/110;el.animate([{transform:`translateX(${W}px)`},{transform:`translateX(-${w}px)`}],{duration:dur*1000,iterations:Infinity})}
 const clean=s=>s.replace(/^(CERT-FR\s*[-:]\s*)/,'');
 const mix=arrs=>{const out=[];const m=Math.max(...arrs.map(a=>a.length));for(let i=0;i<m;i++)arrs.forEach(a=>a[i]&&out.push(a[i]));return out};
-const FEEDS={loc:'https://www.lavoixdunord.fr/rss2/610477/cible_principale',fi:'https://www.francetvinfo.fr/titres.rss',al:'https://www.cert.ssi.gouv.fr/alerte/feed/',mfi:'https://www.francetvinfo.fr/monde.rss',zt:'https://www.zataz.com/feed/',lm:'https://www.lemonde.fr/rss/une.xml',bbc:'https://feeds.bbci.co.uk/news/world/rss.xml',bfm:'https://www.bfmtv.com/rss/news-24-7/',mon:'https://www.lemonde.fr/international/rss_full.xml',av:'https://www.cert.ssi.gouv.fr/avis/feed/'};
+const FEEDS={cesi:'https://www.cesi.fr/categorie/fr/actualites/feed/',loc:'https://www.lavoixdunord.fr/rss2/610477/cible_principale',fi:'https://www.francetvinfo.fr/titres.rss',al:'https://www.cert.ssi.gouv.fr/alerte/feed/',mfi:'https://www.francetvinfo.fr/monde.rss',zt:'https://www.zataz.com/feed/',lm:'https://www.lemonde.fr/rss/une.xml',bbc:'https://feeds.bbci.co.uk/news/world/rss.xml',bfm:'https://www.bfmtv.com/rss/news-24-7/',mon:'https://www.lemonde.fr/international/rss_full.xml',av:'https://www.cert.ssi.gouv.fr/avis/feed/'};
 const D={};
 function render(){const g=k=>D[k]||[];const byD=a=>a.sort((x,y)=>y.d-x.d);
  const fr=mix([g('loc').filter(i=>Date.now()-i.d<3*86400000),mix([g('fi'),g('lm'),g('bfm')])]),mo=mix([g('mfi'),g('mon'),g('bbc')]),cy=byD([...g('al'),...g('av'),...g('zt')].filter(i=>Date.now()-i.d<45*86400000)).slice(0,40).map(i=>({...i,t:clean(i.t)}));
+ fill('ce',byD([...g('cesi')]).slice(0,5),5,i=>'cesi.fr');
  fill('fr',fr,4,i=>i.src.split(' - ')[0].replace(/Le Monde.*/,'Le Monde').replace(/Home Fil actu.*/,'BFM').replace(/^Actualit.*/,'La Voix du Nord').replace(/franceinfo.*/,'franceinfo'));
  fill('mo',mo,4,i=>i.src.replace(/Le Monde.*/,'Le Monde').replace(/franceinfo.*/,'franceinfo').replace(/BBC.*/,'BBC News'));
  fill('cy',cy,4,i=>i.src.replace(/ZATAZ.*/,'ZATAZ').replace(/CERT-FR.*/,'CERT-FR'));
