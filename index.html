@@ -57,7 +57,7 @@ footer{display:grid;grid-template-rows:75px 75px}
   <div class="colb"><div class="card"><h2><i></i>Météo Arras</h2><div class="wrow"><div class="wl"><div class="wnow"><div class="wico" id="wi"></div><div><div class="wtemp" id="wt">--°</div><div class="wdesc" id="wd"></div></div></div><div class="wmeta" id="wm"></div></div><div class="days" id="days"></div></div></div><div class="card kev"><h2><i></i>Failles exploitées (CISA KEV)</h2><div class="sum" id="kevs">Chargement…</div><div class="bars" id="kevb"></div></div></div>
  </div>
  <div class="row2">
-  <div class="card"><h2><i></i>À la une en France</h2><ul class="list" id="fr"></ul></div>
+  <div class="card"><h2><i></i>France &amp; Arras</h2><ul class="list" id="fr"></ul></div>
   <div class="card"><h2><i></i>Dans le monde</h2><ul class="list" id="mo"></ul></div>
   <div class="card map"><iframe id="mapf" allow="fullscreen"></iframe></div><ul id="cy" style="display:none"></ul>
  </div>
@@ -86,22 +86,28 @@ $('mapf').src='https://cybermap.kaspersky.com/en/widget/dynamic/dark';
 // Deskbird
 $('dbb').onclick=()=>{const w=Math.round(screen.availWidth*0.3);window.open('https://app.deskbird.com/planning/my-team','deskbird',`popup=yes,width=${w},height=${screen.availHeight},left=${screen.availLeft+screen.availWidth-w},top=${screen.availTop}`)};
 // flux
-const RSS=u=>fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u)).then(r=>r.json()).then(j=>j.status==='ok'?j.items.map(i=>({t:i.title.trim(),d:new Date(i.pubDate.replace(' ','T')+'Z'),src:j.feed.title})):[]).catch(()=>[]);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));let chain=Promise.resolve();
+const fetchRSS=async u=>{for(let t=0;t<3;t++){try{const j=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u)).then(r=>r.json());if(j.status==='ok'&&j.items){const it=j.items.map(i=>({t:i.title.trim(),d:new Date(i.pubDate.replace(' ','T')+'Z').getTime(),src:j.feed.title}));try{localStorage.setItem('dn_'+u,JSON.stringify(it))}catch(e){}return it}}catch(e){}await sleep(4000)}try{return JSON.parse(localStorage.getItem('dn_'+u)||'[]')}catch(e){return[]}};
+const RSS=u=>{const p=chain.then(()=>fetchRSS(u));chain=p.then(()=>sleep(1500),()=>sleep(1500));return p.then(a=>a.map(i=>({...i,d:new Date(i.d)})))};
 const ago=d=>{const m=Math.round((Date.now()-d)/60000);return m<1?'à l’instant':m<60?`il y a ${m} min`:m<1440?`il y a ${Math.round(m/60)} h`:`il y a ${Math.round(m/1440)} j`};
 const cache={};
 function fill(id,items,n,srcName){const ul=$(id);if(!items.length&&cache[id])items=cache[id];cache[id]=items;ul.innerHTML='';items.slice(0,n).forEach(i=>{const li=document.createElement('li');const tt=document.createElement('span');tt.className='tt';tt.textContent=i.t;li.appendChild(tt);const s=document.createElement('small');s.textContent=(srcName(i))+' · '+ago(i.d);li.appendChild(s);ul.appendChild(li)})}
-function rail(id,items){const el=$(id);el.innerHTML='';items.forEach(i=>{const s=document.createElement('span');s.textContent=i.t;el.appendChild(s)});if(!items.length)return;el.style.transition='none';el.style.transform='translateX(0)';const w=el.scrollWidth,W=el.parentElement.clientWidth-300;const dur=(w+W)/110;el.animate([{transform:`translateX(${W}px)`},{transform:`translateX(-${w}px)`}],{duration:dur*1000,iterations:Infinity})}
+function rail(id,items){const el=$(id);el.getAnimations().forEach(x=>x.cancel());el.innerHTML='';items.forEach(i=>{const s=document.createElement('span');s.textContent=i.t;el.appendChild(s)});if(!items.length)return;el.style.transition='none';el.style.transform='translateX(0)';const w=el.scrollWidth,W=el.parentElement.clientWidth-300;const dur=(w+W)/110;el.animate([{transform:`translateX(${W}px)`},{transform:`translateX(-${w}px)`}],{duration:dur*1000,iterations:Infinity})}
 const clean=s=>s.replace(/^(CERT-FR\s*[-:]\s*)/,'');
 const mix=arrs=>{const out=[];const m=Math.max(...arrs.map(a=>a.length));for(let i=0;i<m;i++)arrs.forEach(a=>a[i]&&out.push(a[i]));return out};
-async function news(){
- const [fi,lm,bfm,mfi,bbc,mon,al,av,zt]=await Promise.all([RSS('https://www.francetvinfo.fr/titres.rss'),RSS('https://www.lemonde.fr/rss/une.xml'),RSS('https://www.bfmtv.com/rss/news-24-7/'),RSS('https://www.francetvinfo.fr/monde.rss'),RSS('https://feeds.bbci.co.uk/news/world/rss.xml'),RSS('https://www.lemonde.fr/international/rss_full.xml'),RSS('https://www.cert.ssi.gouv.fr/alerte/feed/'),RSS('https://www.cert.ssi.gouv.fr/avis/feed/'),RSS('https://www.zataz.com/feed/')]);
- const byD=a=>a.sort((x,y)=>y.d-x.d);const fr=mix([fi,lm,bfm]),mo=mix([mfi,mon,bbc]),cy=byD([...al,...av,...zt].filter(i=>Date.now()-i.d<45*86400000)).slice(0,40);
- cy.forEach(i=>i.t=clean(i.t));
- fill('fr',fr,4,i=>i.src.split(' - ')[0].replace(/Le Monde.*/,'Le Monde').replace(/Home Fil actu.*/,'BFM').replace(/franceinfo.*/,'franceinfo'));
+const FEEDS={loc:'https://www.lavoixdunord.fr/rss2/610477/cible_principale',fi:'https://www.francetvinfo.fr/titres.rss',al:'https://www.cert.ssi.gouv.fr/alerte/feed/',mfi:'https://www.francetvinfo.fr/monde.rss',zt:'https://www.zataz.com/feed/',lm:'https://www.lemonde.fr/rss/une.xml',bbc:'https://feeds.bbci.co.uk/news/world/rss.xml',bfm:'https://www.bfmtv.com/rss/news-24-7/',mon:'https://www.lemonde.fr/international/rss_full.xml',av:'https://www.cert.ssi.gouv.fr/avis/feed/'};
+const D={};
+function render(){const g=k=>D[k]||[];const byD=a=>a.sort((x,y)=>y.d-x.d);
+ const fr=mix([g('loc').filter(i=>Date.now()-i.d<3*86400000),mix([g('fi'),g('lm'),g('bfm')])]),mo=mix([g('mfi'),g('mon'),g('bbc')]),cy=byD([...g('al'),...g('av'),...g('zt')].filter(i=>Date.now()-i.d<45*86400000)).slice(0,40).map(i=>({...i,t:clean(i.t)}));
+ fill('fr',fr,4,i=>i.src.split(' - ')[0].replace(/Le Monde.*/,'Le Monde').replace(/Home Fil actu.*/,'BFM').replace(/^Actualit.*/,'La Voix du Nord').replace(/franceinfo.*/,'franceinfo'));
  fill('mo',mo,4,i=>i.src.replace(/Le Monde.*/,'Le Monde').replace(/franceinfo.*/,'franceinfo').replace(/BBC.*/,'BBC News'));
  fill('cy',cy,4,i=>i.src.replace(/ZATAZ.*/,'ZATAZ').replace(/CERT-FR.*/,'CERT-FR'));
- rail('t1',mix([fr.slice(0,10),mo.slice(0,10)]));rail('t2',cy.slice(0,15));
-}
+ return {fr,mo,cy}}
+let railKey='';
+async function news(){
+ for(const k of Object.keys(FEEDS)){D[k]=await RSS(FEEDS[k]);const r=render();const key=r.fr.length+'/'+r.mo.length+'/'+r.cy.length;if(!rt){rail('t1',mix([r.fr.slice(0,10),r.mo.slice(0,10)]));rail('t2',r.cy.slice(0,15));if(r.fr.length&&r.cy.length)rt=true}}
+ const r=render();rail('t1',mix([r.fr.slice(0,10),r.mo.slice(0,10)]));rail('t2',r.cy.slice(0,15))}
+let rt=false;
 news();setInterval(news,10*60000);
 // KEV
 async function kev(){try{const j=await fetch('https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json').then(r=>r.json());const v=j.vulnerabilities;const now=new Date();const ms=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push({k:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),l:d.toLocaleDateString('fr-FR',{month:'short'}),n:0})}
