@@ -11,10 +11,10 @@ header{background:#000;border-bottom:4px solid var(--y);color:#fff;display:flex;
 .date{font-size:44px;font-weight:700}.date::first-letter{text-transform:uppercase}
 .clock{font-size:84px;font-weight:900;color:var(--y);margin-left:auto;font-variant-numeric:tabular-nums}
 .eph{display:flex;gap:34px;font-size:30px;margin-left:30px}.eph b{color:var(--y)}
-main{min-height:0;overflow:hidden;display:grid;grid-template-columns:1fr 770px;gap:24px;padding:24px 24px 0}
+main{min-height:0;overflow:hidden;display:grid;grid-template-columns:1fr;gap:24px;padding:24px 24px 0}
 body.full main{grid-template-columns:1fr}body.full #db{display:none}
-#left{display:grid;grid-template-rows:520px minmax(0,1fr);gap:24px;min-height:0}
-.row1{display:grid;grid-template-columns:925px 1fr;gap:24px}.wrow{display:flex;gap:24px;align-items:center}.wl{flex:none;width:330px}.wrow .days{flex:1;min-width:0;margin-top:0;grid-template-columns:repeat(4,minmax(0,1fr))}.wrow .day .n{font-size:22px}.wrow .day .t{font-size:24px}.wrow .wtemp{font-size:72px}.wrow .wico{font-size:60px}.wrow .wnow{gap:14px}.wrow .wdesc{font-size:24px}.wmeta{font-size:20px!important}.colb{display:grid;grid-template-rows:245px minmax(0,1fr);gap:24px;min-height:0}.colb .card{padding:14px 22px}.colb h2{margin-bottom:8px;font-size:30px}.map{padding:0;overflow:hidden;position:relative}.map iframe{border:0;width:100%;height:100%;display:block;background:#000}.mapt{position:absolute;left:0;top:0;right:0;background:rgba(0,0,0,.6);color:var(--y);font-weight:900;font-size:24px;padding:6px 14px;text-transform:uppercase;z-index:2;pointer-events:none}.kev .bars{display:flex;align-items:flex-end;gap:14px;height:128px;margin-top:6px}.kev .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.kev .bar div{width:100%;background:var(--y);min-height:3px}.kev .bar b{font-size:24px}.kev .bar span{font-size:20px;color:var(--m);text-transform:uppercase}.kev .sum{font-size:24px;color:var(--m)}.kev .sum b{color:#fff}
+#left{display:grid;grid-template-rows:560px minmax(0,1fr);gap:24px;min-height:0}
+.row1{display:grid;grid-template-columns:996px 800px 1fr;gap:24px}.wrow{display:flex;gap:24px;align-items:center}.wl{flex:none;width:310px}.wrow .days{flex:1;min-width:0;margin-top:0;grid-template-columns:repeat(4,minmax(0,1fr))}.wrow .day .n{font-size:22px}.wrow .day .t{font-size:24px}.wrow .wtemp{font-size:72px}.wrow .wico{font-size:60px}.wrow .wnow{gap:14px}.wrow .wdesc{font-size:24px}.wmeta{font-size:20px!important}.colb{display:grid;grid-template-rows:255px minmax(0,1fr);gap:24px;min-height:0}.colb .card{padding:14px 22px}.colb h2{margin-bottom:8px;font-size:30px}.map{padding:0;overflow:hidden;position:relative}.map iframe{border:0;width:100%;height:100%;display:block;background:#000}.mapt{position:absolute;left:0;top:0;right:0;background:rgba(0,0,0,.6);color:var(--y);font-weight:900;font-size:24px;padding:6px 14px;text-transform:uppercase;z-index:2;pointer-events:none}.kev .bars{display:flex;align-items:flex-end;gap:14px;height:128px;margin-top:6px}.kev .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.kev .bar div{width:100%;background:var(--y);min-height:3px}.kev .bar b{font-size:24px}.kev .bar span{font-size:20px;color:var(--m);text-transform:uppercase}.kev .sum{font-size:24px;color:var(--m)}.kev .sum b{color:#fff}
 .card{background:var(--c);border-radius:6px;border-top:10px solid var(--y);padding:20px 26px;overflow:hidden;min-height:0}
 .card h2{font-size:34px;font-weight:900;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:12px}
 .card h2 i{display:inline-block;width:14px;height:34px;background:var(--y)}
@@ -55,14 +55,14 @@ footer{display:grid;grid-template-rows:75px 75px}
  <div class="row1">
   <div class="card tv" id="tv"><div class="tvsw"><button data-c="UCXwDLMDV86ldKoFVc_g8P0g">BFM TV</button><button data-c="UCO6K_kkdP-lnSCiO3tPx7WA">franceinfo</button></div><iframe id="tvf" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
   <div class="colb"><div class="card"><h2><i></i>Météo Arras</h2><div class="wrow"><div class="wl"><div class="wnow"><div class="wico" id="wi"></div><div><div class="wtemp" id="wt">--°</div><div class="wdesc" id="wd"></div></div></div><div class="wmeta" id="wm"></div></div><div class="days" id="days"></div></div></div><div class="card kev"><h2><i></i>Failles exploitées (CISA KEV)</h2><div class="sum" id="kevs">Chargement…</div><div class="bars" id="kevb"></div></div></div>
- </div>
+ <div class="card map"><iframe id="mapf" allow="fullscreen"></iframe></div></div>
  <div class="row2">
   <div class="card"><h2><i></i>France &amp; Arras</h2><ul class="list" id="fr"></ul></div>
   <div class="card"><h2><i></i>Dans le monde</h2><ul class="list" id="mo"></ul></div>
-  <div class="card map"><iframe id="mapf" allow="fullscreen"></iframe></div><ul id="cy" style="display:none"></ul>
+  <div class="card"><h2><i></i>Alertes cyber</h2><ul class="list" id="cy"></ul></div>
  </div>
 </div>
-<div id="db"><h2>Équipe : absents / télétravail</h2><div class="zone"><div>Deskbird refuse l'affichage intégré dans une autre page.<br><br>Place ta fenêtre Deskbird ici, sur la partie droite de l'écran.</div><button id="dbb">Ouvrir Deskbird ici</button></div></div>
+
 </main>
 <footer><div class="tk"><div class="lab">FRANCE &amp; MONDE</div><div class="rail" id="t1"></div></div><div class="tk c2"><div class="lab">CYBER</div><div class="rail" id="t2"></div></div></footer>
 </div>
@@ -83,8 +83,6 @@ let ch=localStorage.getItem('dn_ch')||'UCXwDLMDV86ldKoFVc_g8P0g';
 function tv(){$('tvf').src='https://www.youtube.com/embed/live_stream?channel='+ch+'&autoplay=1&mute=1&rel=0'}
 document.querySelectorAll('.tvsw button').forEach(b=>b.onclick=()=>{ch=b.dataset.c;try{localStorage.setItem('dn_ch',ch)}catch(e){}tv()});tv();
 $('mapf').src='https://cybermap.kaspersky.com/en/widget/dynamic/dark';
-// Deskbird
-$('dbb').onclick=()=>{const w=Math.round(screen.availWidth*0.3);window.open('https://app.deskbird.com/planning/my-team','deskbird',`popup=yes,width=${w},height=${screen.availHeight},left=${screen.availLeft+screen.availWidth-w},top=${screen.availTop}`)};
 // flux
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));let chain=Promise.resolve();
 const fetchRSS=async u=>{for(let t=0;t<3;t++){try{const j=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u)).then(r=>r.json());if(j.status==='ok'&&j.items){const it=j.items.map(i=>({t:i.title.trim(),d:new Date(i.pubDate.replace(' ','T')+'Z').getTime(),src:j.feed.title}));try{localStorage.setItem('dn_'+u,JSON.stringify(it))}catch(e){}return it}}catch(e){}await sleep(4000)}try{return JSON.parse(localStorage.getItem('dn_'+u)||'[]')}catch(e){return[]}};
