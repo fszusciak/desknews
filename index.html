@@ -30,7 +30,7 @@ body.full main{grid-template-columns:1fr}body.full #db{display:none}
 .row2{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:24px;min-height:0}
 .list{list-style:none}.list li{padding:9px 0;border-bottom:2px solid var(--g2);font-size:28px;line-height:1.2;font-weight:700}.list li .tt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .list li small{display:block;font-size:22px;color:var(--m);font-weight:400;margin-top:3px}
-.list li:last-child{border:0}
+.list li:last-child{border:0}.list{transition:opacity .6s}.list li{display:flex;gap:16px;align-items:center}.list .th{flex:none;width:118px;height:78px;object-fit:cover;border-radius:4px;background:#222}.list .bd{min-width:0;flex:1}
 
 #db{background:var(--c);border-top:10px solid #fff;border-radius:6px;padding:26px;display:flex;flex-direction:column;gap:20px}
 #db h2{font-size:34px;font-weight:900;text-transform:uppercase}
@@ -86,11 +86,15 @@ document.querySelectorAll('.tvsw button').forEach(b=>b.onclick=()=>{ch=b.dataset
 $('mapf').src='https://cybermap.kaspersky.com/en/widget/dynamic/dark';
 // flux
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));let chain=Promise.resolve();
-const fetchRSS=async u=>{for(let t=0;t<3;t++){try{const j=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u)).then(r=>r.json());if(j.status==='ok'&&j.items){const it=j.items.map(i=>({t:i.title.trim(),d:new Date(i.pubDate.replace(' ','T')+'Z').getTime(),src:j.feed.title}));try{localStorage.setItem('dn_'+u,JSON.stringify(it))}catch(e){}return it}}catch(e){}await sleep(4000)}try{return JSON.parse(localStorage.getItem('dn_'+u)||'[]')}catch(e){return[]}};
+const pic=i=>{let u=i.thumbnail||(i.enclosure&&i.enclosure.link&&/image|jpe?g|png|webp/i.test((i.enclosure.type||'')+i.enclosure.link)?i.enclosure.link:'');if(!u){const m=/<img[^>]+src=["']([^"']+)/i.exec((i.content||'')+(i.description||''));if(m)u=m[1]}if(!u||/^data:|\.gif(\?|$)|pixel|logo/i.test(u))return '';return u.replace(/^http:/,'https:')};
+const fetchRSS=async u=>{for(let t=0;t<3;t++){try{const j=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(u)).then(r=>r.json());if(j.status==='ok'&&j.items){const it=j.items.map(i=>({t:i.title.trim(),d:new Date(i.pubDate.replace(' ','T')+'Z').getTime(),src:j.feed.title,im:pic(i)}));try{localStorage.setItem('dn_'+u,JSON.stringify(it))}catch(e){}return it}}catch(e){}await sleep(4000)}try{return JSON.parse(localStorage.getItem('dn_'+u)||'[]')}catch(e){return[]}};
 const RSS=u=>{const p=chain.then(()=>fetchRSS(u));chain=p.then(()=>sleep(1500),()=>sleep(1500));return p.then(a=>a.map(i=>({...i,d:new Date(i.d)})))};
 const ago=d=>{const m=Math.round((Date.now()-d)/60000);return m<1?'à l’instant':m<60?`il y a ${m} min`:m<1440?`il y a ${Math.round(m/60)} h`:`il y a ${Math.round(m/1440)} j`};
 const cache={};
-function fill(id,items,n,srcName){const ul=$(id);if(!items.length&&cache[id])items=cache[id];cache[id]=items;ul.innerHTML='';items.slice(0,n).forEach(i=>{const li=document.createElement('li');const tt=document.createElement('span');tt.className='tt';tt.textContent=i.t;li.appendChild(tt);const s=document.createElement('small');s.textContent=(srcName(i))+' · '+ago(i.d);li.appendChild(s);ul.appendChild(li)})}
+const pg={};
+function draw(id){const it=cache[id]||[],srcName=cache[id+'_s'];const ul=$(id);if(!srcName)return;const P=4,pages=Math.max(1,Math.ceil(it.length/P));pg[id]=(pg[id]||0)%pages;ul.innerHTML='';it.slice(pg[id]*P,pg[id]*P+P).forEach(i=>{const li=document.createElement('li');if(i.im){const im=document.createElement('img');im.className='th';im.referrerPolicy='no-referrer';im.loading='eager';im.src=i.im;im.onerror=()=>im.remove();li.appendChild(im)}const b=document.createElement('div');b.className='bd';const tt=document.createElement('span');tt.className='tt';tt.textContent=i.t;b.appendChild(tt);const s=document.createElement('small');s.textContent=srcName(i)+' · '+ago(i.d);b.appendChild(s);li.appendChild(b);ul.appendChild(li)})}
+function fill(id,items,n,srcName){if(!items.length&&cache[id])items=cache[id];cache[id]=items.slice(0,12);cache[id+'_s']=srcName;draw(id)}
+setInterval(()=>{['ce','fr','mo','cy'].forEach((id,k)=>setTimeout(()=>{const ul=$(id);if(!ul||(cache[id]||[]).length<=4)return;ul.style.opacity=0;setTimeout(()=>{pg[id]=(pg[id]||0)+1;draw(id);ul.style.opacity=1},600)},k*1500))},20000);
 function rail(id,items){const el=$(id);el.getAnimations().forEach(x=>x.cancel());el.innerHTML='';items.forEach(i=>{const s=document.createElement('span');s.textContent=i.t;el.appendChild(s)});if(!items.length)return;el.style.transition='none';el.style.transform='translateX(0)';const w=el.scrollWidth,W=el.parentElement.clientWidth-300;const dur=(w+W)/110;el.animate([{transform:`translateX(${W}px)`},{transform:`translateX(-${w}px)`}],{duration:dur*1000,iterations:Infinity})}
 const clean=s=>s.replace(/^(CERT-FR\s*[-:]\s*)/,'');
 const mix=arrs=>{const out=[];const m=Math.max(...arrs.map(a=>a.length));for(let i=0;i<m;i++)arrs.forEach(a=>a[i]&&out.push(a[i]));return out};
@@ -98,10 +102,10 @@ const FEEDS={cesi:'https://www.cesi.fr/categorie/fr/actualites/feed/',loc:'https
 const D={};
 function render(){const g=k=>D[k]||[];const byD=a=>a.sort((x,y)=>y.d-x.d);
  const fr=mix([g('loc').filter(i=>Date.now()-i.d<3*86400000),mix([g('fi'),g('lm'),g('bfm')])]),mo=mix([g('mfi'),g('mon'),g('bbc')]),cy=byD([...g('al'),...g('av'),...g('zt')].filter(i=>Date.now()-i.d<45*86400000)).slice(0,40).map(i=>({...i,t:clean(i.t)}));
- fill('ce',byD([...g('cesi')]).slice(0,5),5,i=>'cesi.fr');
- fill('fr',fr,4,i=>i.src.split(' - ')[0].replace(/Le Monde.*/,'Le Monde').replace(/Home Fil actu.*/,'BFM').replace(/^Actualit.*/,'La Voix du Nord').replace(/franceinfo.*/,'franceinfo'));
- fill('mo',mo,4,i=>i.src.replace(/Le Monde.*/,'Le Monde').replace(/franceinfo.*/,'franceinfo').replace(/BBC.*/,'BBC News'));
- fill('cy',cy,4,i=>i.src.replace(/ZATAZ.*/,'ZATAZ').replace(/CERT-FR.*/,'CERT-FR'));
+ fill('ce',byD([...g('cesi')]).slice(0,12),12,i=>'cesi.fr');
+ fill('fr',fr,12,i=>i.src.split(' - ')[0].replace(/Le Monde.*/,'Le Monde').replace(/Home Fil actu.*/,'BFM').replace(/^Actualit.*/,'La Voix du Nord').replace(/franceinfo.*/,'franceinfo'));
+ fill('mo',mo,12,i=>i.src.replace(/Le Monde.*/,'Le Monde').replace(/franceinfo.*/,'franceinfo').replace(/BBC.*/,'BBC News'));
+ fill('cy',cy,12,i=>i.src.replace(/ZATAZ.*/,'ZATAZ').replace(/CERT-FR.*/,'CERT-FR'));
  return {fr,mo,cy}}
 let railKey='';
 async function news(){
