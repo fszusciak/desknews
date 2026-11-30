@@ -28,9 +28,9 @@ body.full main{grid-template-columns:1fr}body.full #db{display:none}
 .days{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}.day .i{font-size:36px!important}
 .day{background:#222;padding:6px;text-align:center;border-radius:4px}.day .n{font-size:26px;font-weight:900;text-transform:uppercase}.day .i{font-size:54px}.day .t{font-size:28px;font-weight:700}.day .t small{color:var(--m);font-weight:400}
 .row2{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:24px;min-height:0}
-.list{list-style:none}.list li{padding:9px 0;border-bottom:2px solid var(--g2);font-size:28px;line-height:1.2;font-weight:700}.list li .tt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.list{list-style:none}.list li{padding:7px 0;border-bottom:2px solid var(--g2);font-size:28px;line-height:1.2;font-weight:700}.list li .tt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .list li small{display:block;font-size:22px;color:var(--m);font-weight:400;margin-top:3px}
-.list li:last-child{border:0}.list{transition:opacity .6s}.list li{display:flex;gap:16px;align-items:center}.list .th{flex:none;width:118px;height:78px;object-fit:cover;border-radius:4px;background:#222}.list .bd{min-width:0;flex:1}
+.list li:last-child{border:0}.list{transition:opacity .6s}.list li{display:flex;gap:16px;align-items:center}.list .th{flex:none;width:112px;height:72px;object-fit:cover;border-radius:4px;background:#222}.list .bd{min-width:0;flex:1}
 
 #db{background:var(--c);border-top:10px solid #fff;border-radius:6px;padding:26px;display:flex;flex-direction:column;gap:20px}
 #db h2{font-size:34px;font-weight:900;text-transform:uppercase}
@@ -103,8 +103,8 @@ const D={};
 function render(){const g=k=>D[k]||[];const byD=a=>a.sort((x,y)=>y.d-x.d);
  const fr=mix([g('loc').filter(i=>Date.now()-i.d<3*86400000),mix([g('fi'),g('lm'),g('bfm')])]),mo=mix([g('mfi'),g('mon'),g('bbc')]),cy=byD([...g('al'),...g('av'),...g('zt')].filter(i=>Date.now()-i.d<45*86400000)).slice(0,40).map(i=>({...i,t:clean(i.t)}));
  fill('ce',byD([...g('cesi')]).slice(0,12),12,i=>'cesi.fr');
- fill('fr',fr,12,i=>i.src.split(' - ')[0].replace(/Le Monde.*/,'Le Monde').replace(/Home Fil actu.*/,'BFM').replace(/^Actualit.*/,'La Voix du Nord').replace(/franceinfo.*/,'franceinfo'));
- fill('mo',mo,12,i=>i.src.replace(/Le Monde.*/,'Le Monde').replace(/franceinfo.*/,'franceinfo').replace(/BBC.*/,'BBC News'));
+ fill('fr',fr,12,i=>i.src.split(' - ')[0].replace(/.*Le Monde.*/,'Le Monde').replace(/Home Fil actu.*/,'BFM').replace(/^Actualit.*/,'La Voix du Nord').replace(/franceinfo.*/,'franceinfo'));
+ fill('mo',mo,12,i=>i.src.replace(/.*Le Monde.*/,'Le Monde').replace(/franceinfo.*/,'franceinfo').replace(/BBC.*/,'BBC News'));
  fill('cy',cy,12,i=>i.src.replace(/ZATAZ.*/,'ZATAZ').replace(/CERT-FR.*/,'CERT-FR'));
  return {fr,mo,cy}}
 let railKey='';
@@ -127,7 +127,7 @@ async function meteo(){try{
  $('wm').textContent=`Ressenti ${Math.round(c.apparent_temperature)}° · Vent ${Math.round(c.wind_speed_10m)} km/h · Humidité ${c.relative_humidity_2m} %`;
  const D=j.daily;$('days').innerHTML='';for(let i=1;i<5;i++){const d=new Date(D.time[i]+'T12:00');const x=WC[D.weather_code[i]]||['',''];const e=document.createElement('div');e.className='day';e.innerHTML=`<div class="n">${d.toLocaleDateString('fr-FR',{weekday:'short'})}</div><div class="i">${x[0]}</div><div class="t">${Math.round(D.temperature_2m_max[i])}° <small>${Math.round(D.temperature_2m_min[i])}°</small></div><small>${D.precipitation_probability_max[i]??0} % pluie</small>`;$('days').appendChild(e)}
  const hm=s=>s.slice(11,16).replace(':','h');$('sun').textContent=hm(D.sunrise[0])+' – '+hm(D.sunset[0]);
-}catch(e){}}
+}catch(e){setTimeout(meteo,20000)}}
 meteo();setInterval(meteo,15*60000);
 // saint du jour
 async function saint(){try{const j=await fetch('https://nameday.abalin.net/api/V2/today?timezone=Europe/Paris').then(r=>r.json());$('saint').textContent='Saint '+j.data.fr;}catch(e){$('saint').textContent='—'}}
