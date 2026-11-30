@@ -2,20 +2,20 @@
 <html lang="fr"><head><meta charset="utf-8"><title>DeskNews</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{--y:#FBE315;--k:#111;--g:#F5F5F5;--g2:#E3E3E3}
+:root{--y:#FBE315;--k:#000;--g:#000;--g2:#2c2c2c;--c:#141414;--t:#fff;--m:#a8a8a8}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:var(--k)}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:var(--t)}
 #stage{position:absolute;left:0;top:0;width:2560px;height:1440px;transform-origin:0 0;background:var(--g);display:grid;grid-template-rows:130px 1fr 150px;overflow:hidden}
-header{background:var(--k);color:#fff;display:flex;align-items:center;padding:0 40px;gap:40px}
-.logo{background:var(--y);color:var(--k);font-weight:900;font-size:64px;padding:6px 26px;letter-spacing:-1px}
+header{background:#000;border-bottom:4px solid var(--y);color:#fff;display:flex;align-items:center;padding:0 40px;gap:40px}
+.logo{background:var(--y);color:#000;font-weight:900;font-size:64px;padding:6px 26px;letter-spacing:-1px}
 .date{font-size:44px;font-weight:700}.date::first-letter{text-transform:uppercase}
 .clock{font-size:84px;font-weight:900;color:var(--y);margin-left:auto;font-variant-numeric:tabular-nums}
 .eph{display:flex;gap:34px;font-size:30px;margin-left:30px}.eph b{color:var(--y)}
 main{min-height:0;overflow:hidden;display:grid;grid-template-columns:1fr 770px;gap:24px;padding:24px 24px 0}
 body.full main{grid-template-columns:1fr}body.full #db{display:none}
 #left{display:grid;grid-template-rows:520px minmax(0,1fr);gap:24px;min-height:0}
-.row1{display:grid;grid-template-columns:925px 1fr;gap:24px}
-.card{background:#fff;border-radius:6px;border-top:10px solid var(--y);padding:20px 26px;overflow:hidden;min-height:0}
+.row1{display:grid;grid-template-columns:925px 1fr;gap:24px}.wrow{display:flex;gap:24px;align-items:center}.wl{flex:none;width:330px}.wrow .days{flex:1;min-width:0;margin-top:0;grid-template-columns:repeat(4,minmax(0,1fr))}.wrow .day .n{font-size:22px}.wrow .day .t{font-size:24px}.wrow .wtemp{font-size:72px}.wrow .wico{font-size:60px}.wrow .wnow{gap:14px}.wrow .wdesc{font-size:24px}.wmeta{font-size:20px!important}.colb{display:grid;grid-template-rows:245px minmax(0,1fr);gap:24px;min-height:0}.colb .card{padding:14px 22px}.colb h2{margin-bottom:8px;font-size:30px}.map{padding:0;overflow:hidden;position:relative}.map iframe{border:0;width:100%;height:100%;display:block;background:#000}.mapt{position:absolute;left:0;top:0;right:0;background:rgba(0,0,0,.6);color:var(--y);font-weight:900;font-size:24px;padding:6px 14px;text-transform:uppercase;z-index:2;pointer-events:none}.kev .bars{display:flex;align-items:flex-end;gap:14px;height:128px;margin-top:6px}.kev .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.kev .bar div{width:100%;background:var(--y);min-height:3px}.kev .bar b{font-size:24px}.kev .bar span{font-size:20px;color:var(--m);text-transform:uppercase}.kev .sum{font-size:24px;color:var(--m)}.kev .sum b{color:#fff}
+.card{background:var(--c);border-radius:6px;border-top:10px solid var(--y);padding:20px 26px;overflow:hidden;min-height:0}
 .card h2{font-size:34px;font-weight:900;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:12px}
 .card h2 i{display:inline-block;width:14px;height:34px;background:var(--y)}
 .tv{padding:0;background:#000;position:relative;border-top-color:var(--y)}
@@ -23,27 +23,27 @@ body.full main{grid-template-columns:1fr}body.full #db{display:none}
 .tvsw{position:absolute;right:10px;top:10px;display:flex;gap:6px;z-index:2;opacity:.0;transition:.3s}.tv:hover .tvsw{opacity:1}
 .tvsw button{font:700 20px Arial;padding:6px 14px;border:0;background:var(--y);cursor:pointer}
 .wnow{display:flex;align-items:center;gap:24px}
-.wico{font-size:110px;line-height:1}.wtemp{font-size:130px;font-weight:900;line-height:1}
-.wdesc{font-size:32px;font-weight:700}.wmeta{font-size:26px;color:#444;margin-top:6px}
-.days{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
-.day{background:var(--g);padding:12px;text-align:center;border-radius:4px}.day .n{font-size:26px;font-weight:900;text-transform:uppercase}.day .i{font-size:54px}.day .t{font-size:28px;font-weight:700}.day .t small{color:#666;font-weight:400}
+.wico{font-size:80px;line-height:1}.wtemp{font-size:84px;font-weight:900;line-height:1}
+.wdesc{font-size:28px;font-weight:700}.wmeta{font-size:24px;color:var(--m);margin-top:4px}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}.day .i{font-size:36px!important}
+.day{background:#222;padding:6px;text-align:center;border-radius:4px}.day .n{font-size:26px;font-weight:900;text-transform:uppercase}.day .i{font-size:54px}.day .t{font-size:28px;font-weight:700}.day .t small{color:var(--m);font-weight:400}
 .row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;min-height:0}
 .list{list-style:none}.list li{padding:9px 0;border-bottom:2px solid var(--g2);font-size:28px;line-height:1.2;font-weight:700}.list li .tt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.list li small{display:block;font-size:22px;color:#666;font-weight:400;margin-top:3px}
+.list li small{display:block;font-size:22px;color:var(--m);font-weight:400;margin-top:3px}
 .list li:last-child{border:0}
-.cy{border-top-color:#111}.cy h2 i{background:#111}
-#db{background:#fff;border-top:10px solid var(--k);border-radius:6px;padding:26px;display:flex;flex-direction:column;gap:20px}
+
+#db{background:var(--c);border-top:10px solid #fff;border-radius:6px;padding:26px;display:flex;flex-direction:column;gap:20px}
 #db h2{font-size:34px;font-weight:900;text-transform:uppercase}
-#db .zone{flex:1;border:4px dashed #bbb;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;font-size:30px;color:#444;padding:30px}
-#db button{font:900 32px Arial;background:var(--y);border:0;padding:18px 32px;cursor:pointer}
+#db .zone{flex:1;border:4px dashed #555;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;font-size:30px;color:#ccc;padding:30px}
+#db button{font:900 32px Arial;color:#000;background:var(--y);border:0;padding:18px 32px;cursor:pointer}
 footer{display:grid;grid-template-rows:75px 75px}
-.tk{display:flex;align-items:center;overflow:hidden;background:var(--k);color:#fff;font-size:38px;font-weight:700}
-.tk.c2{background:var(--y);color:var(--k)}
-.tk .lab{flex:none;background:var(--y);color:var(--k);padding:0 34px;height:100%;display:flex;align-items:center;font-weight:900;font-size:36px;z-index:1}
-.tk.c2 .lab{background:var(--k);color:var(--y)}
+.tk{display:flex;align-items:center;overflow:hidden;background:#1b1b1b;color:#fff;font-size:38px;font-weight:700}
+.tk.c2{background:var(--y);color:#000}
+.tk .lab{flex:none;background:var(--y);color:#000;padding:0 34px;height:100%;display:flex;align-items:center;font-weight:900;font-size:36px;z-index:1}
+.tk.c2 .lab{background:#000;color:var(--y)}
 .tk .rail{white-space:nowrap;will-change:transform;display:inline-block}
 .tk .rail span{margin-right:90px}.tk .rail span:before{content:"■ ";color:var(--y);font-size:24px}
-.tk.c2 .rail span:before{color:var(--k)}
+.tk.c2 .rail span:before{color:#000}
 .upd{position:absolute;right:30px;bottom:154px;font-size:18px;color:#666}
 </style></head><body>
 <div id="stage">
@@ -54,12 +54,12 @@ footer{display:grid;grid-template-rows:75px 75px}
 <div id="left">
  <div class="row1">
   <div class="card tv" id="tv"><div class="tvsw"><button data-c="UCXwDLMDV86ldKoFVc_g8P0g">BFM TV</button><button data-c="UCO6K_kkdP-lnSCiO3tPx7WA">franceinfo</button></div><iframe id="tvf" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
-  <div class="card"><h2><i></i>Météo Arras</h2><div class="wnow"><div class="wico" id="wi"></div><div><div class="wtemp" id="wt">--°</div><div class="wdesc" id="wd"></div></div></div><div class="wmeta" id="wm"></div><div class="days" id="days"></div></div>
+  <div class="colb"><div class="card"><h2><i></i>Météo Arras</h2><div class="wrow"><div class="wl"><div class="wnow"><div class="wico" id="wi"></div><div><div class="wtemp" id="wt">--°</div><div class="wdesc" id="wd"></div></div></div><div class="wmeta" id="wm"></div></div><div class="days" id="days"></div></div></div><div class="card kev"><h2><i></i>Failles exploitées (CISA KEV)</h2><div class="sum" id="kevs">Chargement…</div><div class="bars" id="kevb"></div></div></div>
  </div>
  <div class="row2">
   <div class="card"><h2><i></i>À la une en France</h2><ul class="list" id="fr"></ul></div>
   <div class="card"><h2><i></i>Dans le monde</h2><ul class="list" id="mo"></ul></div>
-  <div class="card cy"><h2><i></i>Alertes cyber</h2><ul class="list" id="cy"></ul></div>
+  <div class="card map"><iframe id="mapf" allow="fullscreen"></iframe></div><ul id="cy" style="display:none"></ul>
  </div>
 </div>
 <div id="db"><h2>Équipe : absents / télétravail</h2><div class="zone"><div>Deskbird refuse l'affichage intégré dans une autre page.<br><br>Place ta fenêtre Deskbird ici, sur la partie droite de l'écran.</div><button id="dbb">Ouvrir Deskbird ici</button></div></div>
@@ -82,6 +82,7 @@ moon();
 let ch=localStorage.getItem('dn_ch')||'UCXwDLMDV86ldKoFVc_g8P0g';
 function tv(){$('tvf').src='https://www.youtube.com/embed/live_stream?channel='+ch+'&autoplay=1&mute=1&rel=0'}
 document.querySelectorAll('.tvsw button').forEach(b=>b.onclick=()=>{ch=b.dataset.c;try{localStorage.setItem('dn_ch',ch)}catch(e){}tv()});tv();
+$('mapf').src='https://cybermap.kaspersky.com/en/widget/dynamic/dark';
 // Deskbird
 $('dbb').onclick=()=>{const w=Math.round(screen.availWidth*0.3);window.open('https://app.deskbird.com/planning/my-team','deskbird',`popup=yes,width=${w},height=${screen.availHeight},left=${screen.availLeft+screen.availWidth-w},top=${screen.availTop}`)};
 // flux
@@ -102,6 +103,12 @@ async function news(){
  rail('t1',mix([fr.slice(0,10),mo.slice(0,10)]));rail('t2',cy.slice(0,15));
 }
 news();setInterval(news,10*60000);
+// KEV
+async function kev(){try{const j=await fetch('https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json').then(r=>r.json());const v=j.vulnerabilities;const now=new Date();const ms=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push({k:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),l:d.toLocaleDateString('fr-FR',{month:'short'}),n:0})}
+v.forEach(x=>{const m=ms.find(m=>x.dateAdded.startsWith(m.k));if(m)m.n++});const mx=Math.max(1,...ms.map(m=>m.n));
+$('kevb').innerHTML='';ms.forEach(m=>{const b=document.createElement('div');b.className='bar';b.innerHTML=`<b>${m.n}</b><div style="height:${Math.round(m.n/mx*58)}px"></div><span>${m.l}</span>`;$('kevb').appendChild(b)});
+$('kevs').innerHTML=`<b>${v.length}</b> failles activement exploitées · ajouts par mois`}catch(e){}}
+kev();setInterval(kev,6*3600000);
 // météo
 const WC={0:['☀️','Ciel dégagé'],1:['🌤️','Plutôt dégagé'],2:['⛅','Éclaircies'],3:['☁️','Couvert'],45:['🌫️','Brouillard'],48:['🌫️','Brouillard givrant'],51:['🌦️','Bruine'],53:['🌦️','Bruine'],55:['🌧️','Bruine dense'],61:['🌧️','Pluie faible'],63:['🌧️','Pluie'],65:['🌧️','Pluie forte'],66:['🌧️','Pluie verglaçante'],67:['🌧️','Pluie verglaçante'],71:['🌨️','Neige faible'],73:['🌨️','Neige'],75:['❄️','Neige forte'],77:['🌨️','Grains de neige'],80:['🌦️','Averses'],81:['🌧️','Averses'],82:['⛈️','Averses violentes'],85:['🌨️','Averses de neige'],86:['🌨️','Averses de neige'],95:['⛈️','Orage'],96:['⛈️','Orage et grêle'],99:['⛈️','Orage et grêle']};
 async function meteo(){try{
