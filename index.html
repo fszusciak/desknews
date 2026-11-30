@@ -53,7 +53,7 @@ footer{display:grid;grid-template-rows:75px 75px}
 <main>
 <div id="left">
  <div class="row1">
-  <div class="card tv" id="tv"><div class="tvsw"><button data-c="UCXwDLMDV86ldKoFVc_g8P0g">BFM TV</button><button data-c="UCO6K_kkdP-lnSCiO3tPx7WA">franceinfo</button></div><iframe id="tvf" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+  <div class="card tv" id="tv"><div class="tvsw"><button data-c="UCCCPCZNChQdGa9EkATeye4g">France 24</button><button data-c="UCW2QcKZiU8aUGg4yxCIditg">euronews</button><button data-c="UCXwDLMDV86ldKoFVc_g8P0g">BFM TV</button><button data-c="UCO6K_kkdP-lnSCiO3tPx7WA">franceinfo</button></div><iframe id="tvf" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
   <div class="colb"><div class="card"><h2><i></i>Météo Arras</h2><div class="wrow"><div class="wl"><div class="wnow"><div class="wico" id="wi"></div><div><div class="wtemp" id="wt">--°</div><div class="wdesc" id="wd"></div></div></div><div class="wmeta" id="wm"></div></div><div class="days" id="days"></div></div></div><div class="card kev"><h2><i></i>Failles exploitées (CISA KEV)</h2><div class="sum" id="kevs">Chargement…</div><div class="bars" id="kevb"></div></div></div>
  <div class="card map"><iframe id="mapf" allow="fullscreen"></iframe></div></div>
  <div class="row2">
@@ -80,12 +80,12 @@ tick();setInterval(tick,1000);
 function moon(){const syn=29.530588853,ref=Date.UTC(2000,0,6,18,14);const a=((Date.now()-ref)/86400000/syn%1+1)%1;const names=['Nouvelle lune','Premier croissant','Premier quartier','Gibbeuse croissante','Pleine lune','Gibbeuse décroissante','Dernier quartier','Dernier croissant'];const ic=['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];const i=Math.round(a*8)%8;$('moon').innerHTML=ic[i]+' <b>'+names[i]+'</b>'}
 moon();
 // TV
-let ch=localStorage.getItem('dn_ch')||'UCXwDLMDV86ldKoFVc_g8P0g';
-const BFM='UCXwDLMDV86ldKoFVc_g8P0g',FI='UCO6K_kkdP-lnSCiO3tPx7WA';let fb=false,fbT=0;
+const CH=['UCCCPCZNChQdGa9EkATeye4g','UCW2QcKZiU8aUGg4yxCIditg','UCXwDLMDV86ldKoFVc_g8P0g','UCO6K_kkdP-lnSCiO3tPx7WA'];let ch=localStorage.getItem('dn_ch2')||CH[0];
+let fb=false,fbT=0,errs=0;
 function tv(){$('tvf').src='https://www.youtube.com/embed/live_stream?channel='+ch+'&autoplay=1&mute=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin)}
 $('tvf').addEventListener('load',()=>{try{$('tvf').contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(e){}});
-addEventListener('message',e=>{if(!/youtube\.com$/.test(new URL(e.origin).hostname))return;let d;try{d=JSON.parse(e.data)}catch(x){return}if(d.event==='onError'&&ch===BFM){fb=true;ch=FI;tv();clearTimeout(fbT);fbT=setTimeout(()=>{if(fb){fb=false;ch=BFM;tv()}},15*60000)}});
-document.querySelectorAll('.tvsw button').forEach(b=>b.onclick=()=>{fb=false;clearTimeout(fbT);ch=b.dataset.c;try{localStorage.setItem('dn_ch',ch)}catch(e){}tv()});tv();
+addEventListener('message',e=>{if(!/youtube\.com$/.test(new URL(e.origin).hostname))return;let d;try{d=JSON.parse(e.data)}catch(x){return}if(d.event==='onError'){errs++;if(errs>=CH.length*2)return;fb=true;ch=CH[(CH.indexOf(ch)+1)%CH.length];tv();clearTimeout(fbT);fbT=setTimeout(()=>{fb=false;errs=0;ch=localStorage.getItem('dn_ch2')||CH[0];tv()},15*60000)}});
+document.querySelectorAll('.tvsw button').forEach(b=>b.onclick=()=>{fb=false;clearTimeout(fbT);errs=0;ch=b.dataset.c;try{localStorage.setItem('dn_ch2',ch)}catch(e){}tv()});tv();
 $('mapf').src='https://cybermap.kaspersky.com/en/widget/dynamic/dark';
 // flux
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));let chain=Promise.resolve();
