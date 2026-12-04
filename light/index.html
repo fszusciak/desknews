@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>DeskNews Light</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;padding:0;background:#000;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#fff}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;background:#000;overflow:hidden;-webkit-transform-origin:0 0;transform-origin:0 0}
+#hd{position:absolute;left:0;top:0;width:1280px;height:64px;border-bottom:3px solid #FBE315}
+#logo{position:absolute;left:16px;top:8px;background:#FBE315;color:#000;font-weight:bold;font-size:32px;line-height:46px;padding:0 14px}
+#date{position:absolute;left:230px;top:0;line-height:64px;font-size:22px;font-weight:bold}
+#clock{position:absolute;right:16px;top:0;line-height:64px;font-size:44px;font-weight:bold;color:#FBE315}
+.box{position:absolute;background:#141414;border-top:5px solid #FBE315;overflow:hidden}
+.box h2{margin:0;padding:6px 12px;font-size:17px;text-transform:uppercase;font-weight:bold}
+#sl{left:12px;top:76px;width:480px;height:290px}
+#slt{position:absolute;left:0;top:0;width:480px;height:285px;background:#222}
+#slimg{position:absolute;left:0;top:0;width:480px;height:285px}
+#slcap{position:absolute;left:0;bottom:0;width:456px;padding:12px;background:#000;background:rgba(0,0,0,.78);font-size:24px;font-weight:bold;line-height:28px;height:84px;overflow:hidden}
+#slsrc{position:absolute;left:12px;top:10px;background:#FBE315;color:#000;font-size:15px;font-weight:bold;padding:2px 8px}
+#wx{left:12px;top:378px;width:480px;height:262px}
+#wxn{position:absolute;left:14px;top:40px;font-size:68px;font-weight:bold;color:#FBE315}
+#wxd{position:absolute;left:14px;top:124px;font-size:22px;font-weight:bold}
+#wxm{position:absolute;left:14px;top:156px;font-size:15px;color:#a8a8a8;width:200px}
+#wxdays{position:absolute;left:230px;top:34px;width:240px}
+.dy{float:left;width:52px;margin-right:6px;background:#222;text-align:center;padding:4px 0;height:90px}
+.dy b{display:block;font-size:15px;text-transform:uppercase}.dy span{display:block;font-size:19px;font-weight:bold;margin-top:6px}.dy i{display:block;font-size:13px;font-style:normal;color:#a8a8a8}
+.dyd{position:absolute;left:230px;top:150px;width:240px;font-size:14px;color:#a8a8a8}
+.col{left:504px;width:764px}
+ul{list-style:none;margin:0;padding:0 12px}
+li{border-bottom:2px solid #2c2c2c;padding:6px 0;font-size:21px;line-height:30px;font-weight:bold;height:30px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+li small{font-size:14px;color:#000;background:#FBE315;font-weight:bold;padding:1px 6px;margin-right:10px;vertical-align:2px}
+#c1{top:76px;height:176px}#c2{top:262px;height:176px}#c3{top:448px;height:176px}
+#cy{position:absolute;left:0;top:648px;width:1280px;height:72px;background:#FBE315;color:#000}
+#cyl{position:absolute;left:0;top:0;width:150px;height:72px;line-height:72px;background:#000;color:#FBE315;font-weight:bold;font-size:24px;text-align:center}
+#cyt{position:absolute;left:166px;top:0;width:1100px;height:72px;font-size:24px;font-weight:bold;line-height:28px;overflow:hidden;padding-top:8px}
+#cyt small{display:block;font-size:14px;font-weight:normal;line-height:16px}
+</style></head><body>
+<div id="stage">
+<div id="hd"><div id="logo">DeskNews</div><div id="date"></div><div id="clock"></div></div>
+<div class="box" id="sl"><div id="slt"></div><img id="slimg" alt="" style="display:none"><div id="slsrc"></div><div id="slcap">Chargement…</div></div>
+<div class="box" id="wx"><h2>Météo Arras</h2><div id="wxn">--°</div><div id="wxd"></div><div id="wxm"></div><div id="wxdays"></div><div class="dyd" id="wxs"></div></div>
+<div class="box col" id="c1"><h2>Actualités CESI</h2><ul id="ce"></ul></div>
+<div class="box col" id="c2"><h2>France &amp; Arras</h2><ul id="fr"></ul></div>
+<div class="box col" id="c3"><h2>Dans le monde</h2><ul id="mo"></ul></div>
+<div id="cy"><div id="cyl">CYBER</div><div id="cyt"></div></div>
+</div>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function fit(){var w=window.innerWidth||document.documentElement.clientWidth,h=window.innerHeight||document.documentElement.clientHeight;var s=Math.min(w/1280,h/720);var st=$('stage');var t='scale('+s+')';st.style.webkitTransform=t;st.style.transform=t;st.style.left=Math.max(0,(w-1280*s)/2)+'px';st.style.top=Math.max(0,(h-720*s)/2)+'px'}
+window.onresize=fit;fit();
+function p2(n){return n<10?'0'+n:''+n}
+var J=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function tick(){var d=new Date();$('date').innerHTML=J[d.getDay()]+' '+d.getDate()+' '+M[d.getMonth()]+' '+d.getFullYear();$('clock').innerHTML=p2(d.getHours())+':'+p2(d.getMinutes())}
+tick();setInterval(tick,5000);
+function get(url,cb,ms){var x=new XMLHttpRequest(),done=false;x.open('GET',url,true);x.timeout=ms||20000;x.onreadystatechange=function(){if(x.readyState!==4||done)return;done=true;if(x.status>=200&&x.status<300){try{cb(JSON.parse(x.responseText))}catch(e){cb(null)}}else cb(null)};x.ontimeout=function(){if(!done){done=true;cb(null)}};try{x.send()}catch(e){if(!done){done=true;cb(null)}}}
+function ls(k,v){try{if(v!==undefined){localStorage.setItem(k,JSON.stringify(v));return}var s=localStorage.getItem(k);return s?JSON.parse(s):null}catch(e){return null}}
+var F={ce:'https://www.cesi.fr/categorie/fr/actualites/feed/',loc:'https://www.lavoixdunord.fr/rss2/610477/cible_principale',fi:'https://www.francetvinfo.fr/titres.rss',mfi:'https://www.francetvinfo.fr/monde.rss',lm:'https://www.lemonde.fr/rss/une.xml',bbc:'https://feeds.bbci.co.uk/news/world/rss.xml',al:'https://www.cert.ssi.gouv.fr/alerte/feed/',av:'https://www.cert.ssi.gouv.fr/avis/feed/'};
+var NAME={ce:'cesi.fr',loc:'La Voix du Nord',fi:'franceinfo',mfi:'franceinfo',lm:'Le Monde',bbc:'BBC News',al:'CERT-FR',av:'CERT-FR'};
+var D={};
+function img(i){var u=i.thumbnail||(i.enclosure&&i.enclosure.link&&/jpe?g|png|webp/i.test(i.enclosure.link)?i.enclosure.link:'');if(!u){var m=/<img[^>]+src=["']([^"']+)/i.exec((i.content||'')+(i.description||''));if(m)u=m[1]}return /^https?:/.test(u||'')&&!/\.gif/i.test(u)?u.replace(/^http:/,'https:'):''}
+function age(d){var m=Math.round((new Date().getTime()-d)/60000);return m<60?'il y a '+Math.max(1,m)+' min':m<1440?'il y a '+Math.round(m/60)+' h':'il y a '+Math.round(m/1440)+' j'}
+var keys=[],ki=0;for(var k in F)keys.push(k);
+function load(){ki=0;nextFeed()}
+function nextFeed(){if(ki>=keys.length){render();return}var k=keys[ki++];get('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(F[k]),function(j){var a=null;if(j&&j.status==='ok'&&j.items){a=[];for(var i=0;i<j.items.length;i++){var it=j.items[i];var dt=new Date(String(it.pubDate).replace(' ','T')+'Z').getTime();a.push({t:String(it.title).replace(/^\s+|\s+$/g,''),d:dt,im:img(it),s:NAME[k]})}ls('dnl_'+k,a)}else a=ls('dnl_'+k);D[k]=a||[];render();setTimeout(nextFeed,1200)})}
+function mix(arrs){var o=[],m=0,i,j;for(i=0;i<arrs.length;i++)if(arrs[i].length>m)m=arrs[i].length;for(j=0;j<m;j++)for(i=0;i<arrs.length;i++)if(arrs[i][j])o.push(arrs[i][j]);return o}
+function byD(a){return a.slice().sort(function(x,y){return y.d-x.d})}
+var L={ce:[],fr:[],mo:[],cy:[]},pg={ce:0,fr:0,mo:0},slides=[];
+function render(){var g=function(k){return D[k]||[]};
+L.ce=byD(g('ce')).slice(0,12);
+var now=new Date().getTime(),loc=[],a=g('loc');for(var i=0;i<a.length;i++)if(now-a[i].d<3*86400000)loc.push(a[i]);
+L.fr=mix([loc,mix([g('fi'),g('lm')])]).slice(0,12);
+L.mo=mix([g('mfi'),g('bbc')]).slice(0,12);
+var cy=byD(g('al').concat(g('av')));L.cy=cy.slice(0,15);
+var all=[];var s1=L.ce.slice(0,4),s2=L.fr.slice(0,4),s3=L.mo.slice(0,3);slides=mix([s1,s2,s3]);
+drawAll()}
+function drawList(id){var it=L[id],ul=$(id);var P=3,n=Math.max(1,Math.ceil(it.length/P));pg[id]=pg[id]%n;var h='',s=it.slice(pg[id]*P,pg[id]*P+P);for(var i=0;i<s.length;i++)h+='<li><small>'+s[i].s+'</small>'+esc(s[i].t)+'</li>';ul.innerHTML=h}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function drawAll(){drawList('ce');drawList('fr');drawList('mo')}
+setInterval(function(){pg.ce++;drawList('ce')},15000);
+setInterval(function(){pg.fr++;drawList('fr')},17000);
+setInterval(function(){pg.mo++;drawList('mo')},19000);
+var si=0,cyi=0,colors=['#1d3557','#3a3a3a','#0b3d2e','#4a1f3d'];
+function slide(){if(!slides.length)return;var s=slides[si%slides.length];si++;$('slt').style.background=colors[si%colors.length];var im=$('slimg');if(s.im){im.onerror=function(){im.style.display='none'};im.onload=function(){im.style.display='block'};im.style.display='none';im.src=s.im}else{im.style.display='none'}$('slcap').innerHTML=esc(s.t.length>95?s.t.slice(0,92)+'…':s.t);$('slsrc').innerHTML=s.s}
+setInterval(slide,9000);setTimeout(slide,3000);
+function cyber(){var c=L.cy;if(!c.length)return;var s=c[cyi%c.length];cyi++;$('cyt').innerHTML=esc(s.t.replace(/^CERT-FR\s*[-:]\s*/,''))+'<small>'+s.s+' · '+age(s.d)+'</small>'}
+setInterval(cyber,10000);setTimeout(cyber,4000);
+var WC={0:'Ciel dégagé',1:'Plutôt dégagé',2:'Éclaircies',3:'Couvert',45:'Brouillard',48:'Brouillard givrant',51:'Bruine',53:'Bruine',55:'Bruine dense',61:'Pluie faible',63:'Pluie',65:'Pluie forte',66:'Pluie verglaçante',67:'Pluie verglaçante',71:'Neige faible',73:'Neige',75:'Neige forte',77:'Grains de neige',80:'Averses',81:'Averses',82:'Averses violentes',85:'Averses de neige',86:'Averses de neige',95:'Orage',96:'Orage et grêle',99:'Orage et grêle'};
+function meteo(){get('https://api.open-meteo.com/v1/forecast?latitude=50.2910&longitude=2.7775&timezone=Europe%2FParis&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&forecast_days=5',function(j){if(!j||!j.current){setTimeout(meteo,30000);return}var c=j.current,D2=j.daily;$('wxn').innerHTML=Math.round(c.temperature_2m)+'°';$('wxd').innerHTML=WC[c.weather_code]||'';$('wxm').innerHTML='Ressenti '+Math.round(c.apparent_temperature)+'°<br>Vent '+Math.round(c.wind_speed_10m)+' km/h<br>Humidité '+c.relative_humidity_2m+' %';var h='';for(var i=1;i<5;i++){var d=new Date(D2.time[i]+'T12:00:00');h+='<div class="dy"><b>'+J[d.getDay()].slice(0,3)+'</b><span>'+Math.round(D2.temperature_2m_max[i])+'°</span><i>'+Math.round(D2.temperature_2m_min[i])+'°</i><i>'+(D2.precipitation_probability_max[i]||0)+'%</i></div>'}$('wxdays').innerHTML=h;var hm=function(s){return s.slice(11,16).replace(':','h')};$('wxs').innerHTML='Soleil '+hm(D2.sunrise[0])+' – '+hm(D2.sunset[0])})}
+meteo();setInterval(meteo,15*60000);
+load();setInterval(load,15*60000);
+setTimeout(function(){location.reload()},6*3600000);
+})();
+</script></body></html>
