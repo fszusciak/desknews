@@ -84,7 +84,21 @@ setInterval(slide,9000);setTimeout(slide,3000);
 function cyber(){var c=L.cy;if(!c.length)return;var s=c[cyi%c.length];cyi++;$('cyt').innerHTML=esc(s.t.replace(/^CERT-FR\s*[-:]\s*/,''))+'<small>'+s.s+' · '+age(s.d)+'</small>'}
 setInterval(cyber,10000);setTimeout(cyber,4000);
 var WC={0:'Ciel dégagé',1:'Plutôt dégagé',2:'Éclaircies',3:'Couvert',45:'Brouillard',48:'Brouillard givrant',51:'Bruine',53:'Bruine',55:'Bruine dense',61:'Pluie faible',63:'Pluie',65:'Pluie forte',66:'Pluie verglaçante',67:'Pluie verglaçante',71:'Neige faible',73:'Neige',75:'Neige forte',77:'Grains de neige',80:'Averses',81:'Averses',82:'Averses violentes',85:'Averses de neige',86:'Averses de neige',95:'Orage',96:'Orage et grêle',99:'Orage et grêle'};
-function meteo(){get('https://api.open-meteo.com/v1/forecast?latitude=50.2910&longitude=2.7775&timezone=Europe%2FParis&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&forecast_days=5',function(j){if(!j||!j.current){setTimeout(meteo,30000);return}var c=j.current,D2=j.daily;$('wxn').innerHTML=Math.round(c.temperature_2m)+'°';$('wxd').innerHTML=WC[c.weather_code]||'';$('wxm').innerHTML='Ressenti '+Math.round(c.apparent_temperature)+'°<br>Vent '+Math.round(c.wind_speed_10m)+' km/h<br>Humidité '+c.relative_humidity_2m+' %';var h='';for(var i=1;i<5;i++){var d=new Date(D2.time[i]+'T12:00:00');h+='<div class="dy"><b>'+J[d.getDay()].slice(0,3)+'</b><span>'+Math.round(D2.temperature_2m_max[i])+'°</span><i>'+Math.round(D2.temperature_2m_min[i])+'°</i><i>'+(D2.precipitation_probability_max[i]||0)+'%</i></div>'}$('wxdays').innerHTML=h;var hm=function(s){return s.slice(11,16).replace(':','h')};$('wxs').innerHTML='Soleil '+hm(D2.sunrise[0])+' – '+hm(D2.sunset[0])})}
+function dn(t){var p=String(t).split('-');return new Date(+p[0],+p[1]-1,+p[2],12,0,0)}
+function hm(t){var m=/T(\d\d):(\d\d)/.exec(String(t));return m?m[1]+'h'+m[2]:''}
+function wshow(w){try{
+$('wxn').innerHTML=Math.round(w.t)+'°';$('wxd').innerHTML=WC[w.c]||'';
+$('wxm').innerHTML='Vent '+Math.round(w.v)+' km/h'+(w.u?'<br>Mis à jour '+w.u:'');
+var h='',i,d;for(i=0;i<w.days.length;i++){d=w.days[i];h+='<div class="dy"><b>'+d.n+'</b><span>'+d.x+'°</span><i>'+d.m+'°</i><i>'+d.p+'%</i></div>'}
+$('wxdays').innerHTML=h;$('wxs').innerHTML=w.s?'Soleil '+w.s:''}catch(e){}}
+function meteo(){
+var c=ls('dnl_wx');if(c)wshow(c);
+get('https://api.open-meteo.com/v1/forecast?latitude=50.2910&longitude=2.7775&timezone=Europe%2FParis&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset',function(j){
+if(!j||!j.current_weather){if(!c)$('wxd').innerHTML='Météo indisponible';setTimeout(meteo,60000);return}
+try{var cw=j.current_weather,D2=j.daily||{},w={t:cw.temperature,c:cw.weathercode,v:cw.windspeed,u:p2(new Date().getHours())+':'+p2(new Date().getMinutes()),days:[],s:''};
+try{for(var i=1;i<5;i++){w.days.push({n:J[dn(D2.time[i]).getDay()].slice(0,3),x:Math.round(D2.temperature_2m_max[i]),m:Math.round(D2.temperature_2m_min[i]),p:D2.precipitation_probability_max[i]||0})}
+w.s=hm(D2.sunrise[0])+' – '+hm(D2.sunset[0])}catch(e2){}
+ls('dnl_wx',w);wshow(w)}catch(e){if(!c)$('wxd').innerHTML='Météo indisponible'}},25000)}
 meteo();setInterval(meteo,15*60000);
 load();setInterval(load,15*60000);
 setTimeout(function(){location.reload()},6*3600000);
